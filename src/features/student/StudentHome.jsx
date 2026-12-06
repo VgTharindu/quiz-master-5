@@ -9,6 +9,7 @@ import { PetsMeadow, ReadingOwl } from "./ui/illustrations";
 import Art from "./ui/Art";
 import { CalendarCheckIcon, CheckBadge, TrophyIcon } from "./ui/icons";
 import { useCoinTotal } from "@/features/coins/useCoins";
+import { isSessionError, studentRpc } from "./session";
 
 const TABS = [
   ["දැන් සහ ඉදිරි පරීක්ෂණ", <TrophyIcon size={34} />],
@@ -29,7 +30,7 @@ export default function StudentHome({ me, go, change, exit }) {
   useTicker(1000);
 
   const load = () =>
-    Promise.all([rpc("list_tests", { g: me.grade }), rpc("my_history", { code: me.code })]).then(([list, hist]) => {
+    Promise.all([rpc("list_tests", { g: me.grade }), studentRpc(me, "session_history")]).then(([list, hist]) => {
       if (list.error) return setStatus((s) => (s === "ok" ? s : "error")); // keep showing a cached list
       if (list.data?.length) offset.current = new Date(list.data[0].now_ts) - Date.now();
       const nextHistory = hist.error ? history : hist.data || [];
@@ -73,9 +74,10 @@ export default function StudentHome({ me, go, change, exit }) {
   async function open(test, page) {
     if (opening.current) return; // ignore a second tap while the first is still loading
     opening.current = true;
-    const res = await rpc("start_attempt_code", { tid: test.id, code: me.code, dk: deviceKey() });
+    const res = await studentRpc(me, "session_start_attempt", { tid: test.id, dk: deviceKey() });
     opening.current = false;
     if (!res.error) return go({ page, aid: res.data });
+    if (isSessionError(res)) return; // StudentApp shows the login screen
     alert(startError(res));
   }
 

@@ -27,7 +27,7 @@ export default function QuestionEditor({ test, question, questions, onSaved, onC
     let url = n.url;
     if (n.img) {
       const blob = await compressImage(n.img),
-        fileName = Date.now() + ".jpg";
+        fileName = crypto.randomUUID() + ".jpg"; // unguessable, so images of unpublished tests cannot be found early
       const r = await sb.storage
         .from("qimg")
         .upload(fileName, blob, { contentType: "image/jpeg", cacheControl: "31536000" });

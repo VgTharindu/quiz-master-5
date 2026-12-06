@@ -10,10 +10,10 @@ import Art, { hasArt } from "./ui/Art";
 const cleanCode = (v) => v.replace(/\s+/g, "").toUpperCase();
 const CODE_SHAPE = /^[A-Z]{2}\d{1,4}$/;
 
-export default function StudentLogin({ done, exit }) {
+export default function StudentLogin({ done, exit, notice }) {
   const [code, setCode] = useState("");
   const [busy, setBusy] = useState(false);
-  const [error, setError] = useState("");
+  const [error, setError] = useState(notice || "");
   const clean = cleanCode(code);
 
   async function login(e) {
@@ -23,13 +23,16 @@ export default function StudentLogin({ done, exit }) {
     setError("");
     const res = await rpc("student_login", { code: clean }, { retries: 2 });
     setBusy(false);
-    if (!res.error && res.data?.code) return done(res.data);
+    if (!res.error && res.data?.token) return done(res.data);
+    const reason = res.data?.error;
     setError(
       isNetworkError(res)
         ? "සම්බන්ධතාවය දුර්වලයි. Internet පරීක්ෂා කර නැවත උත්සාහ කරන්න."
-        : res.error?.message?.includes("no student")
+        : reason === "no student"
           ? `${clean} අංකය හමු වුණේ නැහැ. සර් දුන්න අංකය හරියට ලියන්න.`
-          : "දැනට ඇතුල් වෙන්න බැහැ. ටික වෙලාවකින් නැවත උත්සාහ කරන්න.",
+          : reason === "too many"
+            ? "වැරදි අංක ගොඩක් ලිව්වා. විනාඩි 15කින් නැවත උත්සාහ කරන්න."
+            : "දැනට ඇතුල් වෙන්න බැහැ. ටික වෙලාවකින් නැවත උත්සාහ කරන්න.",
     );
   }
 

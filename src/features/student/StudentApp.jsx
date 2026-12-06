@@ -1,9 +1,10 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import StudentLogin from "./StudentLogin";
 import StudentHome from "./StudentHome";
 import TestRunner from "./TestRunner";
 import ResultView from "./ResultView";
-import { clearStudent, loadStudent, saveStudent } from "./studentStorage";
+import { loadStudent, saveStudent } from "./studentStorage";
+import { logoutStudent, SESSION_EVENT } from "./session";
 import { useBackHandler } from "@/hooks/useBackHandler";
 import "./student.css";
 
@@ -27,6 +28,7 @@ function readView() {
 
 function StudentScreens({ exit }) {
   const [me, setMe] = useState(loadStudent);
+  const [notice, setNotice] = useState("");
   // view.page = "home" | "test" | "result", view.aid = attempt id
   const [view, setViewState] = useState(readView);
   const setView = (v) => {
@@ -37,12 +39,26 @@ function StudentScreens({ exit }) {
   };
   useBackHandler(Boolean(me) && view.page === "result", () => setView({ page: "home" }), 1);
 
+  // The server ended this login (30 days unused, or the teacher logged this child out).
+  // A running test is left alone: its answers are saved by attempt id, not by the login.
+  useEffect(() => {
+    const ended = () => {
+      setMe(null);
+      setView({ page: "home" });
+      setNotice("ඔබ නැවත ඇතුල් විය යුතුයි. සර් දුන්න අංකය ලියන්න.");
+    };
+    window.addEventListener(SESSION_EVENT, ended);
+    return () => window.removeEventListener(SESSION_EVENT, ended);
+  }, []);
+
   if (!me)
     return (
       <StudentLogin
         exit={exit}
+        notice={notice}
         done={(m) => {
           saveStudent(m);
+          setNotice("");
           setMe(m);
         }}
       />
@@ -61,11 +77,11 @@ function StudentScreens({ exit }) {
       me={me}
       go={setView}
       change={() => {
-        clearStudent();
+        logoutStudent(me);
         setMe(null);
       }}
       exit={() => {
-        clearStudent();
+        logoutStudent(me);
         exit();
       }}
     />

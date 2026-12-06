@@ -7,6 +7,7 @@ import AnalysisSection from "./sections/AnalysisSection";
 import HistorySection from "./sections/HistorySection";
 import StudentsSection from "./sections/StudentsSection";
 import ClassesSection from "./sections/ClassesSection";
+import MfaSetup from "./mfa/MfaSetup";
 import "./teacher.css";
 
 const SECTIONS = [
@@ -21,15 +22,24 @@ const SECTIONS = [
 export default function Dashboard({ out }) {
   const [section, setSection] = useState(0);
   const [opened, setOpened] = useState(null); // { test, tab }
+  const [security, setSecurity] = useState(false);
   const open = (test, tab = 0) => {
     setOpened({ test, tab });
     window.scrollTo(0, 0);
   };
   useBackHandler(opened !== null, () => setOpened(null), 1);
+  useBackHandler(security, () => setSecurity(false), 1);
   const go = (i) => {
     setSection(i);
     window.scrollTo(0, 0);
   };
+
+  if (security)
+    return (
+      <div className="t-app">
+        <MfaSetup back={() => setSecurity(false)} />
+      </div>
+    );
 
   if (opened)
     return (
@@ -49,9 +59,14 @@ export default function Dashboard({ out }) {
       <TopBar
         left="👨‍🏫 චාමර සර්"
         right={
-          <button className="t-out" onClick={out}>
-            ඉවත් වන්න
-          </button>
+          <>
+            <button className="t-out" onClick={() => setSecurity(true)} aria-label="ආරක්ෂාව (2-Step)" title="ආරක්ෂාව (2-Step)">
+              🔐
+            </button>
+            <button className="t-out" onClick={out}>
+              ඉවත් වන්න
+            </button>
+          </>
         }
       />
       <div className="wrap">

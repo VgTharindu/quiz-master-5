@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { sb } from "@/lib/supabase";
 import { GRADES } from "@/constants/grades";
-import { exportExcel, exportWorkbook, readSheetRows } from "@/utils/excel";
+import { ExcelReadError, exportExcel, exportWorkbook, readSheetRows } from "@/utils/excel";
 import { MAX_ROWS, TEMPLATE_HELP, checkRows, templateRows } from "./importRows";
 
 const BATCH = 100;
@@ -29,8 +29,15 @@ export default function StudentImport({ classes, students, onDone }) {
     setBusy("file එක කියවමින්…");
     try {
       setSheet({ fileName: file.name, rows: await readSheetRows(file) });
-    } catch {
-      alert("මේ file එක කියවන්න බැහැ. .xlsx, .xls හෝ .csv file එකක් තෝරන්න.");
+    } catch (err) {
+      const reason = err instanceof ExcelReadError ? err.message : "";
+      alert(
+        reason === "xls"
+          ? "පරණ .xls file කියවන්න බැහැ. Excel එකේ File → Save As → .xlsx විදිහට save කරලා තෝරන්න."
+          : reason === "too big"
+            ? "File එක ලොකු වැඩියි (5 MB උපරිමය)."
+            : "මේ file එක කියවන්න බැහැ. .xlsx හෝ .csv file එකක් තෝරන්න.",
+      );
     } finally {
       setBusy("");
     }
@@ -136,7 +143,7 @@ export default function StudentImport({ classes, students, onDone }) {
       </div>
 
       <label className="import-file">
-        <input type="file" accept=".xlsx,.xls,.csv" onChange={pickFile} disabled={Boolean(busy)} />
+        <input type="file" accept=".xlsx,.csv" onChange={pickFile} disabled={Boolean(busy)} />
         <span>📂 Excel / CSV file එක තෝරන්න</span>
       </label>
 

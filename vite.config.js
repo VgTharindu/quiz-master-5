@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { fileURLToPath, URL } from "node:url";
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
@@ -24,8 +25,14 @@ function preloadStudentChunks() {
         };
         walk(entry.fileName);
         const urls = JSON.stringify([...files].map((f) => "/" + f));
-        const script = `<script>try{var r=localStorage.getItem("me");${urls}.forEach(function(u){var l=document.createElement("link");l.rel="modulepreload";l.href=u;l.crossOrigin="";if(!r)l.fetchPriority="low";document.head.appendChild(l)})}catch(e){}</script>`;
-        return html.replace("</head>", script + "</head>");
+        const code = `try{var r=localStorage.getItem("me");${urls}.forEach(function(u){var l=document.createElement("link");l.rel="modulepreload";l.href=u;l.crossOrigin="";if(!r)l.fetchPriority="low";document.head.appendChild(l)})}catch(e){}`;
+        // The server CSP (vercel.json) still lists 'unsafe-inline'; both policies apply, so this
+        // meta policy limits inline scripts to exactly this one by its hash.
+        const hash = createHash("sha256").update(code).digest("base64");
+        const csp = `<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-${hash}'; object-src 'none'; base-uri 'self'" />`;
+        return html
+          .replace('<meta charset="UTF-8" />', '<meta charset="UTF-8" />\n    ' + csp)
+          .replace("</head>", `<script>${code}</script></head>`);
       },
     },
   };

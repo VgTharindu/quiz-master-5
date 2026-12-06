@@ -87,6 +87,13 @@ export default function StudentsSection({ onGoClasses }) {
     load();
   }
 
+  // Ends every login of this child, e.g. when a code was shared or a phone was lost.
+  async function logoutPhones(s) {
+    if (!confirm(`${s.access_code} — ${s.name} දැනට ඇතුල් වී ඇති සියලු phones වලින් ඉවත් කරන්නද? ළමයාට නැවත අංකය ලියා ඇතුල් විය හැක.`)) return;
+    const { error } = await sb.from("student_sessions").delete().eq("student_id", s.id);
+    alert(error ? "කළ නොහැකි විය. නැවත උත්සාහ කරන්න." : "ඉවත් කළා. ✓");
+  }
+
   const edit = (s) => {
     setForm({ id: s.id, class_code: s.class_code, number: s.number, name: s.name, grade: s.grade, gender: s.gender });
     setMessage(null);
@@ -222,6 +229,9 @@ export default function StudentsSection({ onGoClasses }) {
                 </span>
                 <button className="sm w" onClick={() => edit(s)} aria-label={`${s.name} වෙනස් කරන්න`}>
                   ✏️
+                </button>
+                <button className="sm w" onClick={() => logoutPhones(s)} aria-label={`${s.name} phones වලින් ඉවත් කරන්න`} title="Phones වලින් logout">
+                  📵
                 </button>
                 <button className="sm r" onClick={() => remove(s)} aria-label={`${s.name} ඉවත් කරන්න`}>
                   🗑️
