@@ -12,7 +12,7 @@ const GENDERS = [
 
 // Students register once; each gets an access number (class code + number, e.g. TC25)
 // that they type to log in. The database builds the code and keeps it unique.
-export default function StudentsSection() {
+export default function StudentsSection({ onGoClasses }) {
   const [classes, setClasses] = useState([]);
   const [students, setStudents] = useState([]);
   const [status, setStatus] = useState("loading"); // loading | ok | error
@@ -74,8 +74,9 @@ export default function StudentsSection() {
     setForm({ ...EMPTY, class_code: row.class_code, grade: row.grade, number: "" });
   }
   // After a save, suggest the next number again once the list has reloaded.
+  // The check runs on the latest form, so a number the teacher typed meanwhile is kept.
   useEffect(() => {
-    if (form.class_code && form.number === "" && !form.id) setForm((f) => ({ ...f, number: nextNumber(f.class_code) }));
+    setForm((f) => (f.class_code && f.number === "" && !f.id ? { ...f, number: nextNumber(f.class_code) } : f));
   }, [students]);
 
   async function remove(s) {
@@ -106,7 +107,14 @@ export default function StudentsSection() {
     <>
       <h1 className="t-section-title">ළමයි ලියාපදිංචිය</h1>
 
-      <ClassManager classes={classes} onAdded={load} />
+      {!classes.length && (
+        <div className="card">
+          <p>ළමයි ලියාපදිංචි කරන්න කලින් පන්තියක් එකතු කරන්න.</p>
+          <button className="g" style={{ width: "100%" }} onClick={onGoClasses}>
+            🏫 පන්ති page එකට යන්න
+          </button>
+        </div>
+      )}
 
       {classes.length > 0 && <StudentImport classes={classes} students={students} onDone={load} />}
 
@@ -224,76 +232,5 @@ export default function StudentsSection() {
         </>
       )}
     </>
-  );
-}
-
-// Classes: a two-letter code (TC) and a name (Testing class).
-function ClassManager({ classes, onAdded }) {
-  const [code, setCode] = useState("");
-  const [name, setName] = useState("");
-  const [error, setError] = useState("");
-  const [open, setOpen] = useState(classes.length === 0);
-  const valid = /^[A-Z]{2}$/.test(code) && name.trim();
-
-  async function add(e) {
-    e.preventDefault();
-    if (!valid) return;
-    const { error } = await sb.from("classes").insert({ code, name: name.trim() });
-    if (error) return setError(error.code === "23505" ? `${code} පන්තිය දැනටමත් තියෙනවා.` : "පන්තිය එකතු කිරීමට නොහැකි විය.");
-    setCode("");
-    setName("");
-    setError("");
-    setOpen(false);
-    onAdded();
-  }
-
-  return (
-    <div className="card">
-      <div className="reg-classes">
-        <b>පන්ති:</b>
-        {classes.map((c) => (
-          <span key={c.code} className="reg-chip">
-            {c.code} <small>{c.name}</small>
-          </span>
-        ))}
-        {!open && (
-          <button className="sm w" onClick={() => setOpen(true)}>
-            ➕ පන්තියක්
-          </button>
-        )}
-      </div>
-      {open && (
-        <form className="t-form reg-class-form" onSubmit={add}>
-          {classes.length === 0 && <p className="t-hint">මුලින්ම පන්තියක් එකතු කරන්න. එක් එක් පන්තියට ඉංග්‍රීසි අකුරු 2ක කේතයක් දෙන්න.</p>}
-          <div className="reg-grid">
-            <label>
-              කේතය (අකුරු 2)
-              <input
-                value={code}
-                maxLength={2}
-                placeholder="TC"
-                autoCapitalize="characters"
-                onChange={(e) => setCode(e.target.value.toUpperCase().replace(/[^A-Z]/g, ""))}
-              />
-            </label>
-            <label>
-              පන්තියේ නම
-              <input value={name} maxLength={60} placeholder="Testing class" onChange={(e) => setName(e.target.value)} />
-            </label>
-          </div>
-          {error && <p className="err">{error}</p>}
-          <div className="t-actions">
-            <button type="submit" className="g" disabled={!valid}>
-              පන්තිය එකතු කරන්න
-            </button>
-            {classes.length > 0 && (
-              <button type="button" className="w" onClick={() => setOpen(false)}>
-                අවලංගු කරන්න
-              </button>
-            )}
-          </div>
-        </form>
-      )}
-    </div>
   );
 }
