@@ -5,10 +5,12 @@ import TestDetail from "./test-detail/TestDetail";
 import ScheduledSection from "./sections/ScheduledSection";
 import AnalysisSection from "./sections/AnalysisSection";
 import HistorySection from "./sections/HistorySection";
+import StudentsSection from "./sections/StudentsSection";
 import "./teacher.css";
 
 const SECTIONS = [
   ["📅", "පරීක්ෂණ"],
+  ["👧", "ළමයි"],
   ["📊", "විශ්ලේෂණ"],
   ["🗂️", "ඉතිහාසය"],
 ];
@@ -48,8 +50,9 @@ export default function Dashboard({ out }) {
       />
       <div className="wrap">
         {section === 0 && <ScheduledSection onOpen={open} />}
-        {section === 1 && <AnalysisSection onOpen={open} />}
-        {section === 2 && <HistorySection onOpen={open} />}
+        {section === 1 && <StudentsSection />}
+        {section === 2 && <AnalysisSection onOpen={open} />}
+        {section === 3 && <HistorySection onOpen={open} />}
       </div>
       <nav className="bnav">
         {SECTIONS.map(([icon, label], i) => (

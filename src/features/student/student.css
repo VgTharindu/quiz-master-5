@@ -247,6 +247,10 @@
   background: #e1ecff;
   color: var(--st-blue-dark);
 }
+.st-chip.gray {
+  background: #eef1f6;
+  color: #5b6478;
+}
 .st-chip.big {
   font-size: 16px;
   padding: 6px 16px;
@@ -435,65 +439,29 @@
   font-size: 18px;
   outline: none;
 }
-.st-grades {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 10px;
-}
-.st-app .st-grade {
-  position: relative;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  border-radius: 18px;
-  padding: 8px 4px;
-  min-height: 66px;
-  border: 3px solid transparent;
-  color: var(--st-ink);
-  line-height: 1.1;
-}
-.st-grade > img,
-.st-grade > svg {
-  flex: none;
-  width: 34px;
-  height: 34px;
-  object-fit: contain;
-}
-.st-grade-label {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-}
-.st-grade b {
+.st-app .st-code-input input {
   font-family: var(--st-round);
-  font-size: 30px;
-  line-height: 1;
-}
-.st-grade-label span {
-  font-size: 14px;
+  font-size: 28px;
   font-weight: 700;
+  letter-spacing: 3px;
+  text-transform: uppercase;
 }
-.st-app .st-grade.blue {
-  background: #e1ecff;
-  color: var(--st-blue-dark);
+.st-code-input {
+  margin-bottom: 8px;
 }
-.st-app .st-grade.green {
-  background: #ddf6e6;
-  color: #137a3f;
+.st-hint {
+  margin: 0 0 4px;
+  font-size: 14px;
+  color: #475569;
 }
-.st-app .st-grade.purple {
-  background: #ece4ff;
-  color: #5b21b6;
-}
-.st-app .st-grade.on {
-  border-color: currentColor;
-  box-shadow: 0 6px 14px -6px currentColor;
-}
-.st-grade-check {
-  position: absolute;
-  top: -10px;
-  right: -8px;
+.st-error {
+  margin: 10px 0 0;
+  padding: 8px 12px;
+  border-radius: 12px;
+  background: #fdeef0;
+  color: #b4232f;
+  font-weight: 700;
+  font-size: 15px;
 }
 .st-login-art {
   display: flex;
@@ -964,4 +932,9 @@
 }
 .st-app .st-retry {
   margin-top: 8px;
+}
+.st-head-code {
+  font-family: var(--st-round);
+  font-weight: 700;
+  letter-spacing: 1px;
 }

@@ -1,27 +1,43 @@
 import { useState } from "react";
 import Logo from "@/components/Logo";
-import { GRADES } from "@/constants/grades";
-import { BookIcon, BulbIcon, CheckBadge, Chevron, PencilIcon, StarIcon, TrophyIcon, UserIcon } from "./ui/icons";
+import { isNetworkError, rpc } from "@/lib/rpc";
+import { BulbIcon, Chevron, TrophyIcon, UserIcon } from "./ui/icons";
 import { CheerBanner, Sparkles } from "./ui/Decor";
 import { KidsAtDesk } from "./ui/illustrations";
 import Art, { hasArt } from "./ui/Art";
 
-const GRADE_STYLE = {
-  3: { tone: "blue", icon: <Art name="book" size={40} fallback={<BookIcon size={34} />} /> },
-  4: { tone: "green", icon: <Art name="pencil-mascot" size={40} fallback={<PencilIcon size={30} />} /> },
-  5: { tone: "purple", icon: <Art name="star-mascot" size={40} fallback={<StarIcon size={30} />} /> },
-};
+// Same rule as the server: ignore spaces and case, so "tc 25" works as TC25.
+const cleanCode = (v) => v.replace(/\s+/g, "").toUpperCase();
+const CODE_SHAPE = /^[A-Z]{2}\d{1,4}$/;
 
 export default function StudentLogin({ done, exit }) {
-  const [name, setName] = useState("");
-  const [grade, setGrade] = useState(0);
-  // Same rule as the server: 2 to 60 letters, extra spaces removed.
-  const clean = name.trim().replace(/\s+/g, " ");
+  const [code, setCode] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const clean = cleanCode(code);
+
+  async function login(e) {
+    e.preventDefault();
+    if (busy || !CODE_SHAPE.test(clean)) return;
+    setBusy(true);
+    setError("");
+    const res = await rpc("student_login", { code: clean }, { retries: 2 });
+    setBusy(false);
+    if (!res.error && res.data?.code) return done(res.data);
+    setError(
+      isNetworkError(res)
+        ? "සම්බන්ධතාවය දුර්වලයි. Internet පරීක්ෂා කර නැවත උත්සාහ කරන්න."
+        : res.error?.message?.includes("no student")
+          ? `${clean} අංකය හමු වුණේ නැහැ. සර් දුන්න අංකය හරියට ලියන්න.`
+          : "දැනට ඇතුල් වෙන්න බැහැ. ටික වෙලාවකින් නැවත උත්සාහ කරන්න.",
+    );
+  }
+
   return (
     <div className="st-login st-bg sky">
       <Sparkles />
-      <div className="st-page">
-        <button className="st-back" onClick={exit}>
+      <form className="st-page" onSubmit={login}>
+        <button type="button" className="st-back" onClick={exit}>
           <Chevron dir="left" /> ආපසු
         </button>
         <div className="st-login-title">
@@ -35,52 +51,35 @@ export default function StudentLogin({ done, exit }) {
         </div>
 
         <div className="st-panel">
-          <label className="st-label" htmlFor="st-name">
-            1. ඔබේ නම ලියන්න
+          <label className="st-label" htmlFor="st-code">
+            ඔබේ අංකය ලියන්න
           </label>
-          <div className="st-input">
+          <div className="st-input st-code-input">
             <UserIcon />
             <input
-              id="st-name"
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              placeholder="සම්පූර්ණ නම ලියන්න"
-              autoComplete="name"
-              maxLength={60}
+              id="st-code"
+              value={code}
+              onChange={(e) => {
+                setCode(e.target.value.toUpperCase());
+                setError("");
+              }}
+              placeholder="TC25"
+              autoComplete="off"
+              autoCapitalize="characters"
+              spellCheck={false}
+              maxLength={10}
             />
           </div>
-
-          <span className="st-label">2. ඔබේ පන්තිය තෝරන්න</span>
-          <div className="st-grades" role="radiogroup" aria-label="පන්තිය">
-            {GRADES.map((g) => (
-              <button
-                key={g}
-                role="radio"
-                aria-checked={grade === g}
-                className={`st-grade ${GRADE_STYLE[g]?.tone || "blue"}${grade === g ? " on" : ""}`}
-                onClick={() => setGrade(g)}
-              >
-                {grade === g && (
-                  <span className="st-grade-check">
-                    <CheckBadge />
-                  </span>
-                )}
-                {GRADE_STYLE[g]?.icon}
-                <span className="st-grade-label">
-                  <b>{g}</b>
-                  <span>වසර</span>
-                </span>
-              </button>
-            ))}
-          </div>
+          <p className="st-hint">සර් දුන්න අංකය (පන්තියේ අකුරු 2 + ඔබේ අංකය). උදා: TC25</p>
+          {error && (
+            <p className="st-error" role="alert">
+              {error}
+            </p>
+          )}
         </div>
 
-        <button
-          className="st-cta orange"
-          disabled={clean.length < 2 || !grade}
-          onClick={() => done({ name: clean, grade })}
-        >
-          ඉදිරියට යන්න <Chevron />
+        <button type="submit" className="st-cta orange" disabled={busy || !CODE_SHAPE.test(clean)}>
+          {busy ? "පරීක්ෂා කරමින්…" : "ඇතුල් වන්න"} <Chevron />
         </button>
 
         <div className="st-login-art" aria-hidden="true">
@@ -91,7 +90,7 @@ export default function StudentLogin({ done, exit }) {
           </div>
           <Art name="kids-desk" width={340} height={218} fallback={<KidsAtDesk />} />
         </div>
-      </div>
+      </form>
       <CheerBanner text="ජයගන්න ඔබට හැකියි!" />
     </div>
   );

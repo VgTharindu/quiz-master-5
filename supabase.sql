@@ -81,3 +81,5 @@ grant execute on function coin_board(int) to authenticated;
 -- run migrations/004_security.sql (put the teacher's email in place of TEACHER_EMAIL)
 -- and turn off "Allow new users to sign up". Until then any signed-up user could read
 -- and change every table.
+
+-- Student registration and access-number login (e.g. TC25): run migrations/005_students.sql after 004.
