@@ -16,6 +16,52 @@ Supabase SQL Editor එකේ `migrations/005_students.sql` එක run කරන
 සර්ගේ dashboard එකේ **👧 ළමයි** section එකේ පන්ති (අකුරු 2ක කේතයක්) හදලා ළමයි register කරන්න.
 කලින් නමින් කරපු tests, register කරද්දී නම සහ grade එක ගැළපෙනවා නම් ඒ ළමයාට auto-link වෙනවා.
 
+## Security hardening (006)
+
+`migrations/006_security_hardening.sql` එක 005 ට පස්සේ run කරන්න (දෙපාරක් run කළත් ගැටලුවක් නැහැ).
+**006 සහ අලුත් site එක එකට deploy කරන්න, test එකක් live නැති වෙලාවක.** Deploy කළාම දැනට log වෙලා ඉන්න
+ළමයින්ට එක පාරක් අංකය ලියලා ආයේ ඇතුල් වෙන්න වෙනවා.
+
+| # | අවදානම (audit) | දැන් |
+|---|---|---|
+| P2 | අංකය දන්න ඕනෑම කෙනෙක්ට ඉතිහාසය / coins / test පටන් ගැනීම | Login එකෙන් random token එකක් (64 අකුරු). Server එකේ තියෙන්නේ sha256 hash එක විතරයි. දින 30ක් පාවිච්චි නොකළොත් කල් ඉකුත් වෙනවා |
+| P3 | අංක අනුමාන කිරීම (60 guesses → ළමයි 40) | Network address එකකින් විනාඩි 15ට වැරදි 20, එක අංකයකට වැරදි 10. ඊට පස්සේ "too many" |
+| P4 | Test එක live වෙලා තියෙද්දී වෙන phone එකකින් ඉවර කළ attempt එක open කරලා උත්තර ගැනීම | Test එක ඉවර වෙනකම් පටන් ගත්ත phone එකට විතරයි |
+| P5 | `"x"` වගේ උත්තරයකින් මුළු test එකේම ප්‍රතිඵල / coin board කැඩීම | Server එක වැරදි උත්තර අයින් කරනවා. පරණ data තිබුණත් ගණන් කිරීම කැඩෙන්නේ නැහැ |
+| P6 | එකම වෙලාවේ tap දෙකකින් attempts දෙකක් | Database එකේ unique index. පරණ duplicates `attempts_duplicates_backup` එකට backup කරලා අයින් කරනවා |
+| P7 | Device claim race | Atomic update (එක phone එකකට විතරයි) |
+| P8 | Images bucket එකට ඕනෑම file එකක් | Images (jpeg/png/webp) විතරයි, 2 MB |
+| P10 | වැරදි question data (correct index එළියේ) | Database checks (අලුත් / edit කරන rows) |
+| P11 | සර්ගේ මුරපදය විතරයි | 🔐 2-Step (Authenticator app). On කළාම server එකත් දෙවන පියවර නැතුව teacher data දෙන්නේ නැහැ |
+| P12 | Image file names අනුමාන කිරීම | Random UUID names |
+| P12 | CSP එකේ inline scripts | Build එකේ තියෙන එකම inline script එක hash එකෙන් විතරයි. Inline handlers නැහැ |
+| P13 | පරණ data | `select purge_old_attempts('2026-01-01');` (සර්ට විතරයි, දින 30ට වඩා පරණ) |
+| — | Dependencies | Vite 6.4.6, xlsx library එක අයින් කළා. `npm audit` = 0 |
+
+ළමයෙක්ගේ අංකය කාටහරි ලැබුණා නම් හරි phone එකක් නැති වුණා නම් හරි: **👧 ළමයි** → ළමයා ළඟ **📵** →
+ඒ ළමයාගේ හැම login එකක්ම අවසන් වෙනවා.
+
+පරීක්ෂා කළේ කොහොමද: `tests/security/` (local PostgreSQL, production නෙවෙයි) සහ browser tests.
+
+### Security check එකෙන් පස්සේ (007)
+
+`migrations/007_security_followup.sql` එක 006 ට පස්සේ run කරන්න.
+
+- **F1:** Network address එක බොරුවට වෙනස් කරලා අංක අනුමාන කරන එක නවත්වන්න, මුළු site එකටම සීමාවක්:
+  විනාඩි 15ට වැරදි අංක 200. ඊට වැඩි වුණොත් විනාඩි 15ක් අලුත් logins නවතිනවා. දැනටමත් log වෙලා ඉන්න ළමයින්ට බලපාන්නේ නැහැ.
+- **F3:** Helper functions වල search_path fix කළා (Security Advisor warnings).
+- **F4:** ළමයා logout වුණාම phone එකේ තියෙන ඒ ළමයාගේ history / coins cache එකත් මැකෙනවා
+  (save නොවුණ උත්තර මැකෙන්නේ නැහැ).
+- **F2 (සර්ගේ තීරණයට):** Submit කළ ගමන් නිවැරදි උත්තර පේනවා, test එක live වෙලා තියෙද්දිත්.
+
+### තවම ඉතිරි (අවංකව)
+
+- **P1 (PIN):** සර් එක්ක කතා කරලා පස්සේ තීරණය කරනවා. ඒ වෙනකම් අංකය දන්න කෙනෙක්ට ඒ ළමයා විදිහට
+  log වෙන්න පුළුවන් (rate limit එකෙන් අංක ගොඩක් අනුමාන කරන එක විතරයි නවත්වන්නේ).
+- **P9 (ප්‍රශ්නයකට කාලය):** server එකට ප්‍රශ්නයක් පෙන්නපු වෙලාව දැනගන්න විදිහක් නැති නිසා browser එකෙන් විතරයි.
+  Server එකෙන් පාලනය කරන්න ප්‍රශ්න එකින් එක යවන විදිහට app එක වෙනස් කරන්න ඕනෙ (ලොකු වෙනසක්).
+- Rate limit එක network address එකෙන්. පන්තියේ හැමෝම එක Wi-Fi එකක නම් එකම address එක, ඒ නිසා සීමාව ලිහිල්.
+
 ## Server එකේ ආරක්ෂාව (ඇත්තම ආරක්ෂාව)
 
 | අවදානම | කලින් | දැන් |
@@ -52,12 +98,8 @@ Test එක අතරතුර phone screen එක on කරලා තියා�
 - **Phone එකෙන් screenshot එකක් අරන් AI එකකට දාන එක, නැත්නම් වෙන phone එකකින් photo එකක් ගන්න එක කිසිම
   website එකකට නවත්වන්න බැහැ.** App එකෙන් එළියට යන එක record වෙන එකයි, test එක ඉවර වෙනකම් උත්තර
   නොපෙන්වන එකයි තමයි ලොකුම ආරක්ෂාව.
-- එක් එක් ප්‍රශ්නයේ කාල සීමාව තවම browser එකෙන් විතරයි පාලනය කරන්නේ.
 - ළමයින් ඇතුල් වෙන්නේ සර් දෙන **access number** එකෙන් (උදා: TC25, `migrations/005_students.sql`).
   ලියාපදිංචි නොවූ අංකයකින් ඇතුල් වෙන්න බැහැ, නමින් ඇතුල් වෙන පරණ ක්‍රමය off කරලා.
-- අංක පිළිවෙළට (TC25, TC26…) දෙන නිසා ළමයෙක්ට යාළුවෙක්ගේ අංකය අනුමාන කරලා ඒ නමින් ඇතුල් වෙන්න පුළුවන්.
-  පටන් ගත්ත test එකක් device key එකෙන් ආරක්ෂා වෙනවා. ඒත් යාළුවා තවම පටන් නොගත්ත test එකක් හරි ඉතිහාසය හරි බලන්න
-  පුළුවන්. ඕනෙ නම් ඉස්සරහට අංකයට අමතරව අංක 4ක PIN එකක් එකතු කරන්න පුළුවන්. Device key එකෙන් running test එකක් ආරක්ෂා වෙනවා.
-  ඒත් ළමයෙක් phone එක මාරු කළොත් හරි browser data මැකුවොත් හරි, test එක ඉවර වෙනකම් ආයේ ඇතුල් වෙන්න බැහැ.
-  එහෙම වුණොත් සර්ට SQL Editor එකේ මෙහෙම reset කරන්න පුළුවන්:
-  `update attempts set device_key = null where lower(student) = lower('ළමයාගේ නම');`
+- Device key එකෙන් running test එකක් ආරක්ෂා වෙනවා. ඒත් ළමයෙක් phone එක මාරු කළොත් හරි browser data මැකුවොත් හරි,
+  test එක ඉවර වෙනකම් ආයේ ඇතුල් වෙන්න බැහැ. එහෙම වුණොත් සර්ට SQL Editor එකේ මෙහෙම reset කරන්න පුළුවන්:
+  `update attempts set device_key = null where student_code = 'TC25' and not finished;`

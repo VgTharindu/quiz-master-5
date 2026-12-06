@@ -13,12 +13,12 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 
-    <!-- Non-blocking font load: render with system fonts first, then swap (display=swap). -->
+    <!-- Non-blocking font load: main.jsx turns this preload into a stylesheet (no inline script, so the CSP can block all inline scripts). -->
     <link
       rel="preload"
       as="style"
+      id="font-css"
       href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Gemunu+Libre:wght@600;800&family=Noto+Sans+Sinhala:wght@400;600;700&display=swap"
-      onload="this.onload=null;this.rel='stylesheet'"
     />
     <noscript>
       <link

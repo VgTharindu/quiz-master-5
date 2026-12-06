@@ -1,11 +1,11 @@
 // Single source of truth for the localStorage key shared by App and StudentApp.
-// me = { code: "TC25", name, grade, gender }
+// me = { code: "TC25", name, grade, gender, token }
 const KEY = "me";
-
 export function loadStudent() {
   try {
     const me = JSON.parse(localStorage.getItem(KEY) || "null");
-    return me?.code ? me : null; // older saved logins (name only) must sign in with a code
+    // Logins saved before sessions existed have no token and must sign in again once.
+    return me?.code && me?.token ? me : null;
   } catch {
     return null;
   }
