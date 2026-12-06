@@ -2,6 +2,7 @@ import LineChart from "@/components/LineChart";
 import { MONTHS, formatDateTime, formatDuration } from "@/utils/format";
 import ReportSheet, { SheetStats } from "./ReportSheet";
 import CoinValue from "./CoinValue";
+import { who } from "./reportData";
 
 const barColor = (pc) => (pc >= 70 ? "#16a34a" : pc >= 40 ? "#facc15" : "#dc2626");
 const shortDate = (d) => {
@@ -67,7 +68,7 @@ export function TestResultSheet({ report }) {
           {report.rows.map((r, i) => (
             <tr key={i} data-pdf-block>
               <td>{r.rank}</td>
-              <td>{r.name}</td>
+              <td>{who(r)}</td>
               <td className="num">
                 {r.score}/{report.totalMarks}
               </td>
@@ -136,7 +137,7 @@ export function TestAnalysisSheet({ report }) {
           {report.rows.map((r, i) => (
             <tr key={i} data-pdf-block>
               <td>{r.rank}</td>
-              <td>{r.name}</td>
+              <td>{who(r)}</td>
               <td className="num">
                 {r.score}/{report.totalMarks}
               </td>
@@ -160,7 +161,7 @@ export function StudentMonthSheet({ grade, year, month, data, coins }) {
     >
       <div className="rs-meta" data-pdf-block>
         <div>
-          නම: <b>{data.displayName}</b>
+          නම: <b>{who({ name: data.displayName, code: data.code })}</b>
         </div>
         <div>
           Coins: <CoinValue value={coins} size={18} />
@@ -250,9 +251,9 @@ export function MonthlyAverageSheet({ grade, year, month, rows }) {
         </thead>
         <tbody>
           {rows.map((r) => (
-            <tr key={r.name} data-pdf-block>
+            <tr key={r.key} data-pdf-block>
               <td>{r.rank}</td>
-              <td>{r.name}</td>
+              <td>{who(r)}</td>
               <td className="num">
                 {r.attended}/{r.total}
               </td>

@@ -17,8 +17,9 @@ const TABS = [
 
 export default function StudentHome({ me, go, change, exit }) {
   // Stale-while-revalidate: show the last cached list immediately, then refresh in the background.
-  const [cached] = useState(() => readCache(me.grade));
+  const [cached] = useState(() => readCache(me.code));
   const [tests, setTests] = useState(cached?.tests || []);
+  const [history, setHistory] = useState(cached?.history || null); // this child's finished tests
   const [tab, setTab] = useState(0);
   // "loading" until the first answer when nothing is cached, "error" if that first load fails.
   const [status, setStatus] = useState(cached ? "ok" : "loading");
@@ -28,12 +29,14 @@ export default function StudentHome({ me, go, change, exit }) {
   useTicker(1000);
 
   const load = () =>
-    rpc("list_tests", { g: me.grade }).then(({ data, error }) => {
-      if (error) return setStatus((s) => (s === "ok" ? s : "error")); // keep showing a cached list
-      if (data?.length) offset.current = new Date(data[0].now_ts) - Date.now();
-      setTests(data || []);
+    Promise.all([rpc("list_tests", { g: me.grade }), rpc("my_history", { code: me.code })]).then(([list, hist]) => {
+      if (list.error) return setStatus((s) => (s === "ok" ? s : "error")); // keep showing a cached list
+      if (list.data?.length) offset.current = new Date(list.data[0].now_ts) - Date.now();
+      const nextHistory = hist.error ? history : hist.data || [];
+      setTests(list.data || []);
+      setHistory(nextHistory);
       setStatus("ok");
-      writeCache(me.grade, { tests: data || [], offset: offset.current });
+      writeCache(me.code, { tests: list.data || [], history: nextHistory, offset: offset.current });
     });
   const retry = () => {
     setStatus("loading");
@@ -60,18 +63,17 @@ export default function StudentHome({ me, go, change, exit }) {
   const upcoming = tests
     .filter((t) => new Date(t.end_at) > now)
     .sort((a, b) => new Date(a.start_at) - new Date(b.start_at));
-  const past = tests
-    .filter((t) => new Date(t.end_at) <= now)
-    .sort((a, b) => new Date(b.end_at) - new Date(a.end_at));
+  // History comes from the server (every test since the child joined, with marks);
+  // until it arrives, the recent finished tests from list_tests are shown.
+  const past =
+    history ||
+    tests.filter((t) => new Date(t.end_at) <= now).sort((a, b) => new Date(b.end_at) - new Date(a.end_at));
   const list = tab ? past : upcoming;
 
   async function open(test, page) {
     if (opening.current) return; // ignore a second tap while the first is still loading
     opening.current = true;
-    const params = { tid: test.id, nm: me.name, g: me.grade };
-    let res = await rpc("start_attempt", { ...params, dk: deviceKey() });
-    // Database not updated with migrations/004 yet: call the older version without the device key.
-    if (res.error?.code === "PGRST202") res = await rpc("start_attempt", params);
+    const res = await rpc("start_attempt_code", { tid: test.id, code: me.code, dk: deviceKey() });
     opening.current = false;
     if (!res.error) return go({ page, aid: res.data });
     alert(startError(res));
@@ -121,7 +123,7 @@ export default function StudentHome({ me, go, change, exit }) {
           <StudentTestCard key={t.id} test={t} index={i} now={now} onOpen={open} />
         ))}
         <button className="st-cta purple" onClick={change}>
-          නම / පන්තිය වෙනස් කරන්න
+          වෙනත් අංකයකින් ඇතුල් වන්න
         </button>
       </div>
       <PetsMeadow />
@@ -134,21 +136,21 @@ function startError(res) {
   if (isNetworkError(res)) return "සම්බන්ධතාවය දුර්වලයි. Internet පරීක්ෂා කර නැවත උත්සාහ කරන්න.";
   const msg = res.error?.message || "";
   if (msg.includes("taken"))
-    return "මේ නමින් වෙනත් phone එකකින් දැනටමත් පරීක්ෂණය කරමින් ඉන්නවා. ඔයා පටන් ගත්ත phone එකෙන්ම කරන්න, නැත්නම් සර්ට කියන්න.";
-  if (msg.includes("bad name")) return "නම නිවැරදිව ලියන්න (අකුරු 2ත් 60ත් අතර).";
+    return "මේ අංකයෙන් වෙනත් phone එකකින් දැනටමත් පරීක්ෂණය කරමින් ඉන්නවා. ඔයා පටන් ගත්ත phone එකෙන්ම කරන්න, නැත්නම් සර්ට කියන්න.";
+  if (msg.includes("no student")) return "ඔබේ අංකය හමු වුණේ නැහැ. සර්ගෙන් අහලා නැවත ඇතුල් වන්න.";
   return "ඔබ මෙම පරීක්ෂණයට සහභාගී වී නැත";
 }
 
-const cacheKey = (grade) => "qm_tests_" + grade;
-function readCache(grade) {
+const cacheKey = (code) => "qm_tests_" + code;
+function readCache(code) {
   try {
-    return JSON.parse(localStorage.getItem(cacheKey(grade)) || "null");
+    return JSON.parse(localStorage.getItem(cacheKey(code)) || "null");
   } catch {
     return null;
   }
 }
-function writeCache(grade, value) {
+function writeCache(code, value) {
   try {
-    localStorage.setItem(cacheKey(grade), JSON.stringify(value));
+    localStorage.setItem(cacheKey(code), JSON.stringify(value));
   } catch {}
 }

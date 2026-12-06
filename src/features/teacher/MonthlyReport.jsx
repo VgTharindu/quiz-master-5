@@ -5,7 +5,7 @@ import PdfButton from "@/components/PdfButton";
 import { MONTHS } from "@/utils/format";
 import { calcScore } from "@/utils/score";
 import { exportExcel } from "@/utils/excel";
-import { coinsLoading, coinsOf, fetchMonthTests, fetchTestsData, nameKey } from "./reports/reportData";
+import { coinsLoading, coinsOf, fetchMonthTests, fetchTestsData, studentKey, who } from "./reports/reportData";
 import { useCoinBoard } from "./reports/useCoinBoard";
 import { MonthlyAverageSheet } from "./reports/sheets";
 import CoinValue from "./reports/CoinValue";
@@ -33,23 +33,23 @@ export default function MonthlyReport() {
     const tests = await fetchMonthTests({ grade, ...period });
     if (!tests.length) return setResult({ rows: [], grade, ...period });
     const { questions, attempts } = await fetchTestsData(tests.map((t) => t.id));
-    // Students are identified by name only, so group by the lower-cased name.
+    // Registered children are grouped by student id, older attempts by name.
     const byStudent = new Map();
     attempts.forEach((a) => {
-      const k = nameKey(a.student);
-      const s = byStudent.get(k) || { name: a.student.trim(), n: 0, sum: 0 };
+      const k = studentKey(a);
+      const s = byStudent.get(k) || { key: k, code: a.student_code || "", name: a.student.trim(), n: 0, sum: 0 };
       s.n++;
       s.sum += calcScore(a, questions);
       byStudent.set(k, s);
     });
     const rows = [...byStudent.values()]
-      .map((s) => ({ name: s.name, attended: s.n, total: tests.length, avg: +(s.sum / s.n).toFixed(1) }))
+      .map((s) => ({ key: s.key, code: s.code, name: s.name, attended: s.n, total: tests.length, avg: +(s.sum / s.n).toFixed(1) }))
       .sort((a, b) => b.avg - a.avg)
       .map((r, i) => ({ rank: i + 1, ...r }));
     setResult({ rows, grade, ...period });
   }
 
-  const rows = result?.rows.map((r) => ({ ...r, coins: coinsOf(coinMap, r.name) })) || [];
+  const rows = result?.rows.map((r) => ({ ...r, coins: coinsOf(coinMap, r.key) })) || [];
 
   return (
     <div>
@@ -83,6 +83,7 @@ export default function MonthlyReport() {
                   exportExcel(
                     rows.map((r) => ({
                       ස්ථානය: r.rank,
+                      අංකය: r.code,
                       නම: r.name,
                       "සහභාගී වූ පරීක්ෂණ": r.attended,
                       "මුළු පරීක්ෂණ": r.total,
@@ -98,10 +99,10 @@ export default function MonthlyReport() {
             </div>
             <ol className="rank-list">
               {rows.map((r) => (
-                <li key={r.name} className={"rank-row r" + r.rank}>
+                <li key={r.key} className={"rank-row r" + r.rank}>
                   <span className="rank-badge">{r.rank}</span>
                   <span>
-                    <span className="rank-name">{r.name}</span>
+                    <span className="rank-name">{who(r)}</span>
                     <span className="rank-meta">
                       {" "}
                       · පරීක්ෂණ {r.attended}/{r.total}

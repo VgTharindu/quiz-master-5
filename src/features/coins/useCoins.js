@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { rpc } from "@/lib/rpc";
 
 // The server total is cached so the counter shows instantly and works offline.
-const cacheKey = (me) => `qm_coins_${me.grade}_${me.name.trim().toLowerCase()}`;
+const cacheKey = (me) => `qm_coins_${me.code}`;
 
 export function readCachedCoins(me) {
   try {
@@ -20,18 +20,18 @@ export function writeCachedCoins(me, value) {
 }
 
 // Returns the student's total coins. refresh() resolves to the server total,
-// or null when the server can't be reached (or the get_coins migration isn't installed).
+// or null when the server can't be reached.
 // Pass apply=false to read the total without updating the displayed value.
 export function useCoins(me) {
   const [coins, setCoins] = useState(() => readCachedCoins(me));
 
   const refresh = useCallback(async (apply = true) => {
-    const res = await rpc("get_coins", { nm: me.name, g: me.grade }, { retries: 2 });
+    const res = await rpc("student_coins", { code: me.code }, { retries: 2 });
     if (res.error || typeof res.data !== "number") return null;
     if (apply) setCoins(res.data);
     writeCachedCoins(me, res.data);
     return res.data;
-  }, [me.name, me.grade]);
+  }, [me.code]);
 
   return { coins, setCoins, refresh };
 }

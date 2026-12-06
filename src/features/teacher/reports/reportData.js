@@ -2,6 +2,10 @@ import { sb } from "@/lib/supabase";
 import { calcScore } from "@/utils/score";
 
 export const nameKey = (name) => name.trim().toLowerCase();
+// One key per child: the registered student id, or the name for tests taken before registration.
+export const studentKey = (a) => a.student_id || nameKey(a.student);
+// "TC25 · Kamal Perera" for registered children, just the name otherwise.
+export const who = (r) => (r.code ? `${r.code} · ${r.name}` : r.name);
 
 const avg = (xs) => (xs.length ? xs.reduce((a, b) => a + b, 0) / xs.length : 0);
 
@@ -13,9 +17,9 @@ export function attemptSeconds(attempt, test) {
   return Math.max(0, (end - new Date(attempt.started_at)) / 1000);
 }
 
-// coinMap: Map(nameKey -> coins), undefined while loading, null when unavailable.
-export const coinsOf = (coinMap, name) =>
-  coinMap === undefined ? undefined : coinMap ? coinMap.get(nameKey(name)) ?? 0 : null;
+// coinMap: Map(studentKey -> coins), undefined while loading, null when unavailable.
+export const coinsOf = (coinMap, key) =>
+  coinMap === undefined ? undefined : coinMap ? coinMap.get(key) ?? 0 : null;
 export const coinsLoading = (rows) => rows.some((r) => r.coins === undefined);
 
 // Everything the result sheet and analysis need for one test.
@@ -29,12 +33,14 @@ export function buildTestReport(test, questions, attempts, coinMap = null) {
       const score = calcScore(a, qs);
       const sec = attemptSeconds(a, test);
       return {
+        key: studentKey(a),
+        code: a.student_code || "",
         name: a.student,
         score,
         pct: totalMarks ? Math.round((score * 100) / totalMarks) : 0,
         sec,
         perQ: sec / qCount,
-        coins: coinsOf(coinMap, a.student),
+        coins: coinsOf(coinMap, studentKey(a)),
         left: a.left_count ?? 0, // times the child switched away from the test screen
       };
     })
@@ -67,14 +73,15 @@ export function buildTestReport(test, questions, attempts, coinMap = null) {
 }
 
 // One student's month: a row for every test of their grade that has started, attended or not.
-export function buildStudentMonth(name, tests, questions, attempts) {
-  const key = nameKey(name);
+// student = { key, name, code } from fetchStudents.
+export function buildStudentMonth(student, tests, questions, attempts) {
+  const { key } = student;
   const now = new Date();
   const items = tests
     .filter((t) => new Date(t.start_at) <= now)
     .map((t) => {
       const report = buildTestReport(t, questions, attempts);
-      const row = report.rows.find((r) => nameKey(r.name) === key) || null;
+      const row = report.rows.find((r) => r.key === key) || null;
       const classAvgPct = report.stats.count ? Math.round(report.stats.avgPct) : null;
       return { test: t, report, row, classAvgPct };
     });
@@ -86,7 +93,8 @@ export function buildStudentMonth(name, tests, questions, attempts) {
     avgScore: avg(attended.map((i) => i.row.score)),
     avgSec: avg(attended.map((i) => i.row.sec)),
     avgPerQ: avg(attended.map((i) => i.row.perQ)),
-    displayName: attended[0]?.row.name || name.trim(),
+    displayName: student.name,
+    code: student.code || "",
   };
 }
 
@@ -142,18 +150,30 @@ export async function fetchTestsData(testIds) {
   return { questions, attempts };
 }
 
-export async function fetchStudentNames(grade) {
-  const data = await selectAll(() => sb.from("attempts").select("student").eq("grade", grade).order("id")).catch(() => []);
-  const seen = new Map();
-  data.forEach((r) => seen.set(nameKey(r.student), r.student.trim()));
-  return [...seen.values()].sort((a, b) => a.localeCompare(b));
+// Children of a grade: registered students first (by access code), then names of children
+// who only took tests before registration. Each item: { key, name, code, label }.
+export async function fetchStudents(grade) {
+  const [registered, old] = await Promise.all([
+    selectAll(() => sb.from("students").select("id, name, access_code").eq("grade", grade).order("access_code")).catch(() => []),
+    selectAll(() => sb.from("attempts").select("student, student_id").eq("grade", grade).is("student_id", null).order("id")).catch(
+      () => [],
+    ),
+  ]);
+  const list = registered.map((s) => ({ key: s.id, name: s.name, code: s.access_code }));
+  const seen = new Set();
+  old.forEach((a) => {
+    const key = nameKey(a.student);
+    if (!seen.has(key)) list.push({ key, name: a.student.trim(), code: "" });
+    seen.add(key);
+  });
+  return list.map((s) => ({ ...s, label: who(s) }));
 }
 
 // Same rule as the coin_board SQL function, worked out in the browser.
 // Used when that migration has not been run on the database yet.
 export async function computeCoinBoard(grade) {
   const attempts = await selectAll(() =>
-    sb.from("attempts").select("test_id, student, finished, answers").eq("grade", grade).order("id"),
+    sb.from("attempts").select("test_id, student, student_id, finished, answers").eq("grade", grade).order("id"),
   );
   const testIds = [...new Set(attempts.map((a) => a.test_id))];
   if (!testIds.length) return new Map();
@@ -172,7 +192,7 @@ export async function computeCoinBoard(grade) {
       const picked = a.answers?.[q.id]?.a;
       return picked !== undefined && picked !== null && +picked === q.correct;
     }).length;
-    const key = nameKey(a.student);
+    const key = studentKey(a);
     board.set(key, (board.get(key) || 0) + correct);
   }
   return board;

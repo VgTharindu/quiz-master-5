@@ -3,7 +3,7 @@ import { exportExcel } from "@/utils/excel";
 import { formatDuration } from "@/utils/format";
 import { TestResultSheet } from "../reports/sheets";
 import CoinValue from "../reports/CoinValue";
-import { coinsLoading } from "../reports/reportData";
+import { coinsLoading, who } from "../reports/reportData";
 
 export default function ResultsTab({ report }) {
   const { test, rows, totalMarks } = report;
@@ -13,6 +13,7 @@ export default function ResultsTab({ report }) {
     exportExcel(
       rows.map((r) => ({
         ස්ථානය: r.rank,
+        අංකය: r.code,
         නම: r.name,
         ලකුණු: r.score,
         "මුළු ලකුණු": totalMarks,
@@ -40,7 +41,7 @@ export default function ResultsTab({ report }) {
           <li key={i} className={"rank-row r" + r.rank}>
             <span className="rank-badge">{r.rank}</span>
             <span>
-              <span className="rank-name">{r.name}</span>
+              <span className="rank-name">{who(r)}</span>
               <br />
               <span className="rank-meta">
                 ⏱ {formatDuration(r.sec)} · ප්‍රශ්නයකට {formatDuration(r.perQ)}

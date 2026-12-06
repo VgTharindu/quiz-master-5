@@ -8,9 +8,10 @@ import {
   buildStudentMonth,
   computeCoinBoard,
   fetchMonthTests,
-  fetchStudentNames,
+  fetchStudents,
   fetchTestsData,
   nameKey,
+  who,
 } from "./reports/reportData";
 import { StudentGrowthChart, StudentMonthSheet, studentStats } from "./reports/sheets";
 import CoinValue from "./reports/CoinValue";
@@ -18,27 +19,37 @@ import CoinValue from "./reports/CoinValue";
 export default function StudentMonthReport() {
   const [grade, setGrade] = useState(5);
   const [period, setPeriod] = useState(currentMonth);
-  const [name, setName] = useState("");
-  const [names, setNames] = useState([]);
+  const [query, setQuery] = useState("");
+  const [students, setStudents] = useState([]);
   const [report, setReport] = useState(null); // { data, coins, grade, year, month }
   const [loading, setLoading] = useState(false);
 
   useEffect(() => {
-    fetchStudentNames(grade).then(setNames);
+    fetchStudents(grade).then(setStudents);
   }, [grade]);
 
+  // The box accepts the list entry, the access code or the exact name. Anything else is
+  // looked up as a name, as before registration (also works if the list could not load).
+  const findStudent = () => {
+    const q = query.trim().toLowerCase();
+    if (!q) return null;
+    const match = students.find((s) => [s.label, s.code, s.name].some((v) => v && v.toLowerCase() === q));
+    return match || { key: nameKey(query), name: query.trim(), code: "" };
+  };
+
   async function load() {
-    if (!name.trim()) return alert("ළමයාගේ නම ලියන්න");
+    const student = findStudent();
+    if (!student) return alert("ළමයාගේ අංකය හෝ නම ලියන්න");
     setLoading(true);
     try {
       const tests = await fetchMonthTests({ grade, ...period });
       const { questions, attempts } = await fetchTestsData(tests.map((t) => t.id));
-      const data = buildStudentMonth(name, tests, questions, attempts);
-      const coinsRes = await rpc("get_coins", { nm: name, g: grade }, { retries: 1 });
+      const data = buildStudentMonth(student, tests, questions, attempts);
+      const coinsRes = student.code ? await rpc("student_coins", { code: student.code }, { retries: 1 }) : { error: true };
       const coins = !coinsRes.error
         ? coinsRes.data
         : await computeCoinBoard(grade)
-            .then((board) => board.get(nameKey(name)) ?? 0)
+            .then((board) => board.get(student.key) ?? 0)
             .catch(() => null);
       setReport({ data, coins, grade, ...period });
     } catch {
@@ -56,11 +67,16 @@ export default function StudentMonthReport() {
           <GradeSelect value={grade} onChange={setGrade} />
         </label>
         <label>
-          ළමයාගේ නම
-          <input list="student-names" placeholder="නම ලියන්න" value={name} onChange={(e) => setName(e.target.value)} />
+          ළමයා (අංකය හෝ නම)
+          <input
+            list="student-names"
+            placeholder="TC25 හෝ නම"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+          />
           <datalist id="student-names">
-            {names.map((n) => (
-              <option key={n} value={n} />
+            {students.map((s) => (
+              <option key={s.key} value={s.label} />
             ))}
           </datalist>
         </label>
@@ -84,14 +100,14 @@ function StudentMonthView({ report }) {
     <>
       <div className="card" style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
         <div>
-          <b style={{ fontSize: 19 }}>{data.displayName}</b>
+          <b style={{ fontSize: 19 }}>{who({ name: data.displayName, code: data.code })}</b>
           <div className="t-hint">
             {year} {MONTHS[month]} · {grade} වසර
           </div>
         </div>
         <CoinValue value={coins} size={24} />
       </div>
-      {!data.attended && <p className="warn">මෙම නමින් මේ මාසයේ කිසිම පරීක්ෂණයකට සහභාගී වී නැත. නම නිවැරදිද බලන්න.</p>}
+      {!data.attended && <p className="warn">මෙම ළමයා මේ මාසයේ කිසිම පරීක්ෂණයකට සහභාගී වී නැත.</p>}
       <div className="stat-grid">
         {studentStats(data).map(([label, value]) => (
           <div key={label}>

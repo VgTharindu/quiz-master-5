@@ -39,10 +39,18 @@ export default function StudentTestCard({ test, now, index = 0, onOpen }) {
             </button>
           </>
         )}
-        {status === ENDED && (
-          <button className="st-pill blue" onClick={() => onOpen(test, "result")}>
-            ප්‍රතිඵල බලන්න
-          </button>
+        {status === ENDED && test.attended === false && <span className="st-chip gray">සහභාගී නොවූ පරීක්ෂණයක්</span>}
+        {status === ENDED && test.attended !== false && (
+          <>
+            {test.score != null && (
+              <span className="st-chip green">
+                ⭐ ලකුණු {test.score} / {test.total}
+              </span>
+            )}
+            <button className="st-pill blue" onClick={() => onOpen(test, "result")}>
+              ප්‍රතිඵල බලන්න
+            </button>
+          </>
         )}
       </div>
     </article>

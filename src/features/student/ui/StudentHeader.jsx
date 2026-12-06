@@ -12,10 +12,19 @@ const StudentHeader = forwardRef(function StudentHeader({ me, coins, onExit }, c
       <HeaderDoodles />
       <Sparkles />
       <div className="st-head-inner">
-        <Art name="kid-avatar" size={66} fit="cover" position="center 12%" className="st-avatar-img" fallback={<KidAvatar size={66} />} />
+        <Art
+          name={me.gender === "F" ? "kid-avatar-girl" : "kid-avatar"}
+          size={66}
+          fit="cover"
+          position="center 12%"
+          className="st-avatar-img"
+          fallback={<KidAvatar size={66} />}
+        />
         <div className="st-head-name">
           <b>{me.name}</b>
-          <span>{me.grade} වසර</span>
+          <span>
+            {me.grade} වසර · <span className="st-head-code">{me.code}</span>
+          </span>
         </div>
         <div className="st-head-side">
           <CoinCounter ref={coinRef} value={coins} />
