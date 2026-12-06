@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { sb } from "@/lib/supabase";
 import GradeSelect from "@/components/GradeSelect";
 import RetryMessage from "@/components/RetryMessage";
+import StudentImport from "./StudentImport";
 
 const EMPTY = { id: null, class_code: "", number: "", name: "", grade: 5, gender: "" };
 const GENDERS = [
@@ -106,6 +107,8 @@ export default function StudentsSection() {
       <h1 className="t-section-title">ළමයි ලියාපදිංචිය</h1>
 
       <ClassManager classes={classes} onAdded={load} />
+
+      {classes.length > 0 && <StudentImport classes={classes} students={students} onDone={load} />}
 
       {classes.length > 0 && (
         <form className="card t-form reg-form" onSubmit={save}>
