@@ -6,10 +6,12 @@ import ScheduledSection from "./sections/ScheduledSection";
 import AnalysisSection from "./sections/AnalysisSection";
 import HistorySection from "./sections/HistorySection";
 import StudentsSection from "./sections/StudentsSection";
+import ClassesSection from "./sections/ClassesSection";
 import "./teacher.css";
 
 const SECTIONS = [
   ["📅", "පරීක්ෂණ"],
+  ["🏫", "පන්ති"],
   ["👧", "ළමයි"],
   ["📊", "විශ්ලේෂණ"],
   ["🗂️", "ඉතිහාසය"],
@@ -24,6 +26,10 @@ export default function Dashboard({ out }) {
     window.scrollTo(0, 0);
   };
   useBackHandler(opened !== null, () => setOpened(null), 1);
+  const go = (i) => {
+    setSection(i);
+    window.scrollTo(0, 0);
+  };
 
   if (opened)
     return (
@@ -50,19 +56,17 @@ export default function Dashboard({ out }) {
       />
       <div className="wrap">
         {section === 0 && <ScheduledSection onOpen={open} />}
-        {section === 1 && <StudentsSection />}
-        {section === 2 && <AnalysisSection onOpen={open} />}
-        {section === 3 && <HistorySection onOpen={open} />}
+        {section === 1 && <ClassesSection onGoStudents={() => go(2)} />}
+        {section === 2 && <StudentsSection onGoClasses={() => go(1)} />}
+        {section === 3 && <AnalysisSection onOpen={open} />}
+        {section === 4 && <HistorySection onOpen={open} />}
       </div>
       <nav className="bnav">
         {SECTIONS.map(([icon, label], i) => (
           <button
             key={label}
             className={section === i ? "on" : ""}
-            onClick={() => {
-              setSection(i);
-              window.scrollTo(0, 0);
-            }}
+            onClick={() => go(i)}
           >
             <span aria-hidden="true">{icon}</span>
             {label}
