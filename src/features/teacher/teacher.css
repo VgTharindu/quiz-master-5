@@ -299,3 +299,99 @@
     grid-template-columns: 1fr 1fr;
   }
 }
+
+/* Bulk import from Excel */
+.t-app .import-open {
+  width: 100%;
+  margin-bottom: 14px;
+}
+.import-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.import-head h2 {
+  margin: 0;
+  font-size: 18px;
+}
+.import-steps {
+  margin: 10px 0;
+  padding-left: 22px;
+  line-height: 1.6;
+}
+.import-steps li {
+  margin-bottom: 6px;
+}
+.import-file {
+  position: relative;
+  display: block;
+  margin: 4px 0 10px;
+  padding: 16px;
+  border: 2px dashed #93c5fd;
+  border-radius: 14px;
+  background: #f0f7ff;
+  color: var(--blue);
+  font-weight: 700;
+  text-align: center;
+  cursor: pointer;
+}
+.import-file input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.import-summary .ok {
+  color: #15803d;
+  font-weight: 700;
+}
+.import-summary .bad {
+  color: #b91c1c;
+  font-weight: 700;
+}
+.import-table {
+  max-height: 420px;
+  overflow: auto;
+  border: 1px solid #dbeafe;
+  border-radius: 12px;
+}
+.import-table table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+.import-table th {
+  position: sticky;
+  top: 0;
+  background: #1e40af;
+  color: #fff;
+  padding: 8px 6px;
+  text-align: left;
+}
+.import-table td {
+  padding: 7px 6px;
+  border-top: 1px solid #e2e8f0;
+  vertical-align: top;
+}
+.import-table td.code {
+  font-weight: 800;
+  white-space: nowrap;
+}
+.import-table td.code small {
+  font-weight: 500;
+  color: #64748b;
+}
+.import-table tr.bad td {
+  background: #fef2f2;
+  color: #991b1b;
+}
+.import-table tr.warn-row td {
+  background: #fffbeb;
+}
+.import-note {
+  display: block;
+  margin-top: 2px;
+  font-size: 13px;
+  font-weight: 600;
+}
