@@ -212,7 +212,7 @@ export default function TestRunner({ aid, done }) {
         </div>
         <CloudEdge />
       </header>
-      <div className="st-page">
+      <div className="st-page st-test-page">
         <SaveStatus status={saver.status} />
         {left !== null && (
           <div className={"st-q-timer" + (left < 10 ? " warn" : "")}>
