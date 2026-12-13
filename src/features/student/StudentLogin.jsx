@@ -66,14 +66,12 @@ export default function StudentLogin({ done, exit, notice }) {
                 setCode(e.target.value.toUpperCase());
                 setError("");
               }}
-              placeholder="TC25"
               autoComplete="off"
               autoCapitalize="characters"
               spellCheck={false}
               maxLength={10}
             />
           </div>
-          <p className="st-hint">සර් දුන්න අංකය (පන්තියේ අකුරු 2 + ඔබේ අංකය). උදා: TC25</p>
           {error && (
             <p className="st-error" role="alert">
               {error}

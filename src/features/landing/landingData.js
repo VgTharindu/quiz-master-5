@@ -8,9 +8,15 @@ export const FEATURES = [
   { art: "backpack", tone: "pink", text: "ඕනෑම තැනක සිට phone එකෙන්" },
 ];
 
+export const DEVELOPER = {
+  name: "Vg Tharindu",
+  url: "https://vgtharindu-portfolio.vercel.app/",
+};
+
 export const SIR = {
   name: "Pradeep Chamara",
   short: "චාමර සර්",
+  qualification: "Dip. in Teaching",
   phone: "071-7332693",
   tel: "+94717332693",
   photo: "/chamara-sir.jpg",
