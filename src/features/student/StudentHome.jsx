@@ -84,7 +84,7 @@ export default function StudentHome({ me, go, change, exit }) {
   return (
     <div className="st-bg aqua">
       <StudentHeader me={me} coins={coins} onExit={exit} />
-      <div className="st-page">
+      <div className="st-page st-home">
         <div className="st-tabs" role="tablist">
           {TABS.map(([label, icon], i) => (
             <button
@@ -121,9 +121,11 @@ export default function StudentHome({ me, go, change, exit }) {
             )}
           </div>
         )}
-        {list.map((t, i) => (
-          <StudentTestCard key={t.id} test={t} index={i} now={now} onOpen={open} />
-        ))}
+        <div className="st-cards">
+          {list.map((t, i) => (
+            <StudentTestCard key={t.id} test={t} index={i} now={now} onOpen={open} />
+          ))}
+        </div>
         <button className="st-cta purple" onClick={change}>
           වෙනත් අංකයකින් ඇතුල් වන්න
         </button>

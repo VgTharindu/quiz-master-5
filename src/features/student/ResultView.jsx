@@ -85,7 +85,7 @@ export default function ResultView({ me, aid, back }) {
   return (
     <div className="st-bg gold">
       <StudentHeader ref={counterRef} me={me} coins={coins} />
-      <div className="st-page">
+      <div className="st-page st-result-page">
         <div className="st-result">
           <span className="st-result-trophy">{pct >= 50 ? (
             <Art name="trophy" size={84} fallback={<TrophyIcon size={84} />} />
@@ -112,9 +112,11 @@ export default function ResultView({ me, aid, back }) {
           </div>
         </div>
         <h2 className="st-section">පිළිතුරු බලන්න</h2>
-        {result.items.map((it, k) => (
-          <ResultItem key={k} item={it} n={k + 1} />
-        ))}
+        <div className="st-review-list">
+          {result.items.map((it, k) => (
+            <ResultItem key={k} item={it} n={k + 1} />
+          ))}
+        </div>
         <button className="st-cta blue" onClick={back}>
           මුල් පිටුවට
         </button>
