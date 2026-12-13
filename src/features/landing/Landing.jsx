@@ -1,7 +1,7 @@
 import Logo from "@/components/Logo";
 import Icon from "./Icon";
 import Sticker from "./Sticker";
-import { FEATURES, SIR } from "./landingData";
+import { DEVELOPER, FEATURES, SIR } from "./landingData";
 import "./landing.css";
 
 export default function Landing({ onStudent }) {
@@ -92,8 +92,13 @@ export default function Landing({ onStudent }) {
           </div>
           <div className="qm-sir-text">
             <p className="qm-sir-label">ඔබේ ගුරුතුමා</p>
+            <p className="qm-sir-qual">
+              <Sticker name="grad-cap" width={22} />
+              {SIR.qualification}
+            </p>
             <h2>{SIR.name}</h2>
-            <p className="qm-sir-short">{SIR.short} · 5 වසර ශිෂ්‍යත්ව පන්තිය</p>
+            <p className="qm-sir-nick">({SIR.short})</p>
+            <p className="qm-sir-short">5 වසර ශිෂ්‍යත්ව පන්තිය</p>
             <div className="qm-sir-actions">
               <a className="qm-call" href={"tel:" + SIR.tel}>
                 <Icon name="phone" />
@@ -115,6 +120,12 @@ export default function Landing({ onStudent }) {
           </span>
           <span>Learn Today… Lead Tomorrow…</span>
           <span>© {new Date().getFullYear()} චාමර සර්ගේ 5 වසර ශිෂ්‍යත්ව පන්තිය</span>
+          <span className="qm-credit">
+            Developed by{" "}
+            <a href={DEVELOPER.url} target="_blank" rel="noopener noreferrer">
+              {DEVELOPER.name}
+            </a>
+          </span>
         </div>
       </footer>
 

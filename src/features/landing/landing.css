@@ -482,6 +482,28 @@
   font-family: var(--brand);
   font-size: 28px;
 }
+.qm-sir-qual {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 6px 0 4px;
+  padding: 3px 12px 3px 6px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #fff6d1, #ffe58a);
+  border: 1.5px solid #f5c542;
+  box-shadow: 0 2px 0 #e0b02a;
+  color: #7a4b00;
+  font-family: var(--brand);
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.3px;
+}
+.qm-sir-nick {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--blue);
+}
 .qm-sir-short {
   margin: 2px 0 0;
   font-size: 15px;
@@ -545,6 +567,20 @@
   font-family: var(--brand);
   font-weight: 600;
   font-size: 15px;
+}
+.qm-credit {
+  margin-top: 6px;
+  font-size: 13px;
+  color: #a9bde6;
+}
+.qm-credit a {
+  color: #ffd43b;
+  font-weight: 700;
+  text-decoration: none;
+  border-bottom: 1px dashed rgba(255, 212, 59, 0.6);
+}
+.qm-credit a:hover {
+  border-bottom-style: solid;
 }
 .qm-foot-body svg {
   width: 18px;
