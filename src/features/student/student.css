@@ -939,6 +939,94 @@
   letter-spacing: 1px;
 }
 
+/* Phones and tablets: the whole code login fits on one screen without scrolling.
+   The kids picture takes whatever height is left and shrinks on short phones. */
+@media (max-width: 1023px) {
+  .st-login {
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+    min-height: 100dvh;
+  }
+  .st-login > .st-page {
+    flex: 1;
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    padding-top: 4px;
+    padding-bottom: 0;
+  }
+  .st-app .st-login .st-back {
+    align-self: flex-start;
+    min-height: 40px;
+    margin-top: 6px;
+  }
+  .st-login .st-login-title {
+    margin: 10px 0;
+  }
+  .st-login .st-login-title > svg:first-child {
+    width: 52px;
+    height: 52px;
+  }
+  .st-login .st-login-trophy img,
+  .st-login .st-login-trophy svg {
+    width: 40px;
+  }
+  .st-login .st-panel {
+    padding: 12px 14px 14px;
+  }
+  .st-login .st-label {
+    font-size: 17px;
+    margin: 0 0 8px;
+  }
+  .st-app .st-login .st-code-input input {
+    padding: 8px 0;
+    font-size: 24px;
+  }
+  .st-login .st-code-input {
+    margin-bottom: 0;
+  }
+  .st-app .st-login .st-cta {
+    min-height: 52px;
+    margin: 12px 0 4px;
+  }
+  .st-login .st-login-art {
+    flex: 1;
+    justify-content: flex-end;
+    margin-top: 6px;
+  }
+  .st-login .st-login-art > img,
+  .st-login .st-login-art > svg {
+    width: auto;
+    /* Art sets an inline height: auto, so this needs !important to win. */
+    height: clamp(90px, calc(100dvh - 470px), 218px) !important;
+  }
+  /* An error message takes room, so the picture gets smaller while it shows. */
+  .st-login:has(.st-error) .st-login-art > img,
+  .st-login:has(.st-error) .st-login-art > svg {
+    height: clamp(70px, calc(100dvh - 540px), 218px) !important;
+  }
+  .st-login .st-bubble {
+    padding: 4px 12px;
+  }
+  .st-login .st-cheer {
+    margin-top: 0;
+  }
+  .st-login .st-cheer-wave {
+    height: 36px;
+  }
+  .st-login .st-cheer-body {
+    padding-bottom: 8px;
+  }
+  .st-login .st-cheer-body b {
+    font-size: 18px;
+  }
+  .st-login .st-cheer-body img,
+  .st-login .st-cheer-body > svg:last-child {
+    width: 52px;
+  }
+}
+
 /* Desktop (1024px and wider). Phones and tablets keep the single-column layout above. */
 @media (min-width: 1024px) {
   .st-page,
