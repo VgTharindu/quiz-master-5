@@ -4,7 +4,7 @@ import Sticker from "./Sticker";
 import { FEATURES, SIR } from "./landingData";
 import "./landing.css";
 
-export default function Landing({ onStudent, onTeacher }) {
+export default function Landing({ onStudent }) {
   return (
     <div className="qm">
       <header className="qm-hero">
@@ -99,10 +99,6 @@ export default function Landing({ onStudent, onTeacher }) {
                 <Icon name="phone" />
                 <span>{SIR.phone}</span>
               </a>
-              <button className="qm-teacher" onClick={onTeacher}>
-                <Icon name="lock" />
-                <span>සර් පිවිසුම</span>
-              </button>
             </div>
           </div>
         </div>

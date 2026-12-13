@@ -24,16 +24,23 @@ const splashSeen = () => {
   }
 };
 
+// The teacher signs in at /teacher; the public page has no teacher button because only children use it.
+const TEACHER_PATH = "/teacher";
+const isTeacherUrl = () => window.location.pathname.replace(/\/+$/, "").toLowerCase() === TEACHER_PATH;
+
 export default function App() {
-  const [role, setRole] = useState(() => (loadStudent() ? "s" : null));
-  const [splash, setSplash] = useState(() => !splashSeen());
+  const [role, setRole] = useState(() => (isTeacherUrl() ? "t" : loadStudent() ? "s" : null));
+  const [splash, setSplash] = useState(() => !splashSeen() && !isTeacherUrl());
   const hideSplash = useCallback(() => {
     try {
       sessionStorage.setItem(SPLASH_KEY, "1");
     } catch {}
     setSplash(false);
   }, []);
-  const exit = () => setRole(null);
+  const exit = () => {
+    if (isTeacherUrl()) window.history.replaceState(null, "", "/");
+    setRole(null);
+  };
   useBackHandler(role !== null, exit);
   // The teacher dashboard needs normal copy and right-click; everything children see is protected.
   useContentProtection(role !== "t");
@@ -47,7 +54,7 @@ export default function App() {
   let page;
   if (role === "s") page = <StudentApp exit={exit} />;
   else if (role === "t") page = <TeacherApp exit={exit} />;
-  else page = <Landing onStudent={() => setRole("s")} onTeacher={() => setRole("t")} />;
+  else page = <Landing onStudent={() => setRole("s")} />;
 
   return (
     <>

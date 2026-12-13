@@ -494,8 +494,7 @@
   gap: 10px;
   margin-top: 14px;
 }
-.qm-call,
-.qm .qm-teacher {
+.qm-call {
   display: inline-flex;
   align-items: center;
   gap: 8px;
@@ -511,13 +510,7 @@
   box-shadow: 0 4px 0 #0f6b32;
   color: #fff;
 }
-.qm .qm-teacher {
-  background: #eef4ff;
-  border: 2px solid #b9cff7;
-  color: var(--navy);
-}
-.qm-call svg,
-.qm-teacher svg {
+.qm-call svg {
   width: 20px;
   height: 20px;
 }

@@ -1,4 +1,5 @@
 {
+  "rewrites": [{ "source": "/teacher", "destination": "/index.html" }],
   "headers": [
     {
       "source": "/(.*)",
